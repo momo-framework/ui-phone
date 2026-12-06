@@ -1,6 +1,6 @@
 {
   "name": "@momo-framework/phone",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Phone input of Momo UI: a number with a country, E.164, formats as typed; with a Nuxt module",
   "license": "AGPL-3.0-or-later",
   "author": "Vahe Sargsyan <w33bvGL>",
@@ -46,11 +46,11 @@
     "libphonenumber-js": "1.13.18"
   },
   "peerDependencies": {
-    "@momo-framework/ui": "^0.16.0",
+    "@momo-framework/ui": "^0.16.0 || ^0.17.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@momo-framework/ui": "^0.16.5",
+    "@momo-framework/ui": "^0.17.0",
     "@nuxt/schema": "^4.7.1",
     "@stylistic/eslint-plugin": "^6.0.1",
     "@types/node": "^26.6.11",
