@@ -1,0 +1,7 @@
+@layer momo.components {
+  .m-phone-input { display: flex; gap: var(--m-space-xs); min-width: 0; }
+  .m-phone-input > [data-scope='phone-input'][data-part='country'] { flex: none; inline-size: auto; }
+  .m-phone-input > :last-child { flex: 1; min-width: 0; }
+  .m-phone-input [data-scope='phone-input'][data-part='flag'] { display: inline-block; inline-size: 1.5em; margin-inline-end: var(--m-space-xs); }
+  .m-phone-input [data-scope='phone-input'][data-part='code'] { display: inline-block; inline-size: 5ch; font-variant-numeric: tabular-nums; }
+}

@@ -1,0 +1,108 @@
+import { mount } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import { Select } from '@anidzen/momo-ui'
+import { PhoneInput } from '../src/index.ts'
+
+const mountPhone = (props: Record<string, unknown> = {}) => {
+  const wrapper = mount(PhoneInput, {
+    props: { 'modelValue': null, 'onUpdate:modelValue': (value: string | null) => wrapper.setProps({ modelValue: value }), ...props },
+    attrs: { name: 'phone', class: 'own' },
+  })
+  return wrapper
+}
+
+const number = (wrapper: ReturnType<typeof mountPhone>) => wrapper.get('input[type="tel"]')
+const country = (wrapper: ReturnType<typeof mountPhone>) => wrapper.findComponent(Select)
+const picker = (wrapper: ReturnType<typeof mountPhone>) => country(wrapper).props() as Record<string, unknown>
+
+describe('PhoneInput', () => {
+  it('shows a reserved example of the country in its own national form', async () => {
+    const wrapper = mountPhone()
+    expect(number(wrapper).attributes('placeholder')).toBe('077 123456')
+    country(wrapper).vm.$emit('update:modelValue', 'RU')
+    await wrapper.vm.$nextTick()
+    expect(number(wrapper).attributes('placeholder')).toBe('8 (912) 345-67-89')
+    country(wrapper).vm.$emit('update:modelValue', 'US')
+    await wrapper.vm.$nextTick()
+    expect(number(wrapper).attributes('placeholder')).toBe('(201) 555-0123')
+  })
+
+  it('keeps a placeholder given by hand', () => {
+    expect(number(mountPhone({ placeholder: 'Mobile' })).attributes('placeholder')).toBe('Mobile')
+  })
+
+  it('starts in Armenia, formats the national number and gives E.164', async () => {
+    const wrapper = mountPhone()
+    expect(wrapper.classes()).toContain('own')
+    expect(number(wrapper).attributes('name')).toBe('phone')
+    expect(wrapper.text()).toContain('+374')
+    expect(picker(wrapper).ariaLabel).toBe('Country code')
+    await number(wrapper).setValue('091204118')
+    expect((number(wrapper).element as HTMLInputElement).value).toBe('091 204118')
+    expect(wrapper.props('modelValue')).toBe('+37491204118')
+  })
+
+  it('drops digits the country cannot hold and keeps a partial number empty', async () => {
+    const wrapper = mountPhone()
+    await number(wrapper).setValue('09120411899999')
+    expect(wrapper.props('modelValue')).toBe('+37491204118')
+    await number(wrapper).setValue('091')
+    expect(wrapper.props('modelValue')).toBeNull()
+    await number(wrapper).setValue('')
+    expect(wrapper.props('modelValue')).toBeNull()
+    expect(wrapper.text()).toContain('+374')
+  })
+
+  it('switches the country from a pasted international number', async () => {
+    const wrapper = mountPhone({ exclude: ['AZ'] })
+    await number(wrapper).setValue('+7 916 123-45-67')
+    expect(wrapper.props('modelValue')).toBe('+79161234567')
+    expect(wrapper.text()).toContain('+7')
+    await number(wrapper).setValue('00374 91 204 118')
+    expect(wrapper.props('modelValue')).toBe('+37491204118')
+    await number(wrapper).setValue('+994 12 345 67 89')
+    expect(wrapper.text()).toContain('+374')
+  })
+
+  it('keeps the number when the country is picked again', async () => {
+    const wrapper = mountPhone({ modelValue: '+37491204118' })
+    expect((number(wrapper).element as HTMLInputElement).value).toBe('091 204118')
+    country(wrapper).vm.$emit('update:modelValue', 'GE')
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).toContain('+995')
+    country(wrapper).vm.$emit('update:modelValue', null)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).toContain('+995')
+  })
+
+  it('loads a value from outside and empties on one it cannot show', async () => {
+    const wrapper = mountPhone({ modelValue: '+995555123456' })
+    expect(wrapper.text()).toContain('+995')
+    await wrapper.setProps({ modelValue: '+37410123456' })
+    expect((number(wrapper).element as HTMLInputElement).value).toBe('(010) 123456')
+    await wrapper.setProps({ modelValue: null })
+    expect((number(wrapper).element as HTMLInputElement).value).toBe('')
+    await wrapper.setProps({ modelValue: '+1234' })
+    expect((number(wrapper).element as HTMLInputElement).value).toBe('')
+    expect(wrapper.text()).toContain('+374')
+  })
+
+  it('reads a national number of the default country', () => {
+    const wrapper = mountPhone({ modelValue: '091 204 118' })
+    expect((number(wrapper).element as HTMLInputElement).value).toBe('091 204118')
+    expect(wrapper.text()).toContain('+374')
+  })
+
+  it('offers only the allowed countries, the default first, others by name', () => {
+    const wrapper = mountPhone({ countries: ['FR', 'AM', 'GE', 'ZZ'], exclude: ['FR'] })
+    const options = picker(wrapper).options as { value: string, label: string, description: string }[]
+    expect(options.map(o => o.value)).toEqual(['AM', 'GE'])
+    expect(options[0]?.description).toBe('+374')
+    expect(options[1]?.label).toContain('Georgia')
+  })
+
+  it('falls back to the first allowed country when the default is not allowed', () => {
+    const wrapper = mountPhone({ countries: ['GE'], defaultCountry: 'AM' })
+    expect(wrapper.text()).toContain('+995')
+  })
+})

@@ -1,0 +1,48 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { components } from '../src/index.ts'
+import { phoneNames } from '../src/names.ts'
+
+const kit = vi.hoisted(() => ({
+  addComponent: vi.fn(),
+  defineNuxtModule: vi.fn((definition: unknown) => definition),
+}))
+vi.mock('@nuxt/kit', () => kit)
+
+const { phoneSetup, default: module } = await import('../src/nuxt.ts')
+
+function nuxtWith(momoUI?: Record<string, unknown>) {
+  return { options: { alias: {} as Record<string, string>, css: [] as string[], build: { transpile: [] as (string | RegExp)[] }, ...(momoUI ? { momoUI } : {}) } }
+}
+
+describe('the Nuxt module of the phone', () => {
+  beforeEach(() => kit.addComponent.mockClear())
+
+  it('names every component of the package', () => {
+    expect([...phoneNames]).toEqual(Object.keys(components))
+  })
+
+  it('registers the input with the prefix of the kit and its styles', () => {
+    const nuxt = nuxtWith()
+    phoneSetup('/pkg/dist', nuxt)
+    expect(kit.addComponent).toHaveBeenCalledWith({ name: 'MPhoneInput', export: 'PhoneInput', filePath: '/pkg/dist/index.js' })
+    expect(nuxt.options.css).toEqual(['/pkg/dist/styles.css'])
+    expect(nuxt.options.alias['@anidzen/momo-phone']).toBe('/pkg')
+    expect(nuxt.options.build.transpile).toEqual(['@anidzen/momo-phone', '/pkg'])
+  })
+
+  it('follows the prefix and the unstyled kit of momo-nuxt', () => {
+    const nuxt = nuxtWith({ prefix: 'Ui', unstyled: true })
+    phoneSetup('/pkg/dist', nuxt)
+    expect(kit.addComponent).toHaveBeenCalledWith({ name: 'UiPhoneInput', export: 'PhoneInput', filePath: '/pkg/dist/index.js' })
+    expect(nuxt.options.css).toEqual([])
+  })
+
+  it('is a module of its own that needs momo-nuxt', () => {
+    const definition = module as unknown as { meta: { name: string }, moduleDependencies: Record<string, unknown>, setup: (options: unknown, nuxt: unknown) => void }
+    expect(definition.meta.name).toBe('@anidzen/momo-phone')
+    expect(Object.keys(definition.moduleDependencies)).toEqual(['@anidzen/momo-nuxt'])
+    const nuxt = nuxtWith()
+    definition.setup({}, nuxt)
+    expect(nuxt.options.css[0]).toMatch(/styles\.css$/)
+  })
+})
