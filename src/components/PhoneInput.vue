@@ -2,8 +2,8 @@
 import { AsYouType, getCountries, getCountryCallingCode, getExampleNumber, parsePhoneNumberFromString, validatePhoneNumberLength } from 'libphonenumber-js/min'
 import examples from 'libphonenumber-js/mobile/examples'
 import type { CountryCode } from 'libphonenumber-js/min'
-import { Input, Select, useField, useLocale, usePart } from '@anidzen/momo-ui'
-import type { ControlSize, PassThrough, SelectOption } from '@anidzen/momo-ui'
+import { Input, Select, useField, useLocale, usePart } from '@momo-framework/ui'
+import type { ControlSize, PassThrough, SelectOption } from '@momo-framework/ui'
 import { computed, ref, watch } from 'vue'
 import { usePhoneText } from '../messages.ts'
 

@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
-import { Select } from '@anidzen/momo-ui'
+import { Select } from '@momo-framework/ui'
 import { PhoneInput } from '../src/index.ts'
 
 const mountPhone = (props: Record<string, unknown> = {}) => {

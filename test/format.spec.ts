@@ -1,6 +1,6 @@
 import { createApp, h } from 'vue'
 import { describe, expect, it } from 'vitest'
-import { CONFIG, createConfig } from '@anidzen/momo-ui'
+import { CONFIG, createConfig } from '@momo-framework/ui'
 import MomoPhone, { formatPhone, phoneExample } from '../src/index.ts'
 import { usePhoneText } from '../src/messages.ts'
 

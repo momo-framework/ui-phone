@@ -26,8 +26,8 @@ describe('the Nuxt module of the phone', () => {
     phoneSetup('/pkg/dist', nuxt)
     expect(kit.addComponent).toHaveBeenCalledWith({ name: 'MPhoneInput', export: 'PhoneInput', filePath: '/pkg/dist/index.js' })
     expect(nuxt.options.css).toEqual(['/pkg/dist/styles.css'])
-    expect(nuxt.options.alias['@anidzen/momo-phone']).toBe('/pkg')
-    expect(nuxt.options.build.transpile).toEqual(['@anidzen/momo-phone', '/pkg'])
+    expect(nuxt.options.alias['@momo-framework/phone']).toBe('/pkg')
+    expect(nuxt.options.build.transpile).toEqual(['@momo-framework/phone', '/pkg'])
   })
 
   it('follows the prefix and the unstyled kit of momo-nuxt', () => {
@@ -39,8 +39,8 @@ describe('the Nuxt module of the phone', () => {
 
   it('is a module of its own that needs momo-nuxt', () => {
     const definition = module as unknown as { meta: { name: string }, moduleDependencies: Record<string, unknown>, setup: (options: unknown, nuxt: unknown) => void }
-    expect(definition.meta.name).toBe('@anidzen/momo-phone')
-    expect(Object.keys(definition.moduleDependencies)).toEqual(['@anidzen/momo-nuxt'])
+    expect(definition.meta.name).toBe('@momo-framework/phone')
+    expect(Object.keys(definition.moduleDependencies)).toEqual(['@momo-framework/nuxt'])
     const nuxt = nuxtWith()
     definition.setup({}, nuxt)
     expect(nuxt.options.css[0]).toMatch(/styles\.css$/)

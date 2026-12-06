@@ -1,26 +1,51 @@
-# @anidzen/momo-phone
+<div align="center">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <h1>
+    @momo-framework/phone
+  </h1>
+</div>
 
-Phone input of Momo UI: a number with a country picker, formatted as typed, given as E.164. It brings `libphonenumber-js`, so it lives apart from the kit: an app without phone numbers does not load it.
+<div align="center">
+
+  <a href="https://github.com/momo-framework/ui-phone/actions/workflows/ci.yml">
+    <img src="https://github.com/momo-framework/ui-phone/actions/workflows/ci.yml/badge.svg" alt="CI/CD"/>
+  </a>
+  <img src="https://img.shields.io/badge/Vue-3.5-42B883?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3.5"/>
+  <img src="https://img.shields.io/badge/License-AGPL--3.0-lightgrey?style=flat-square" alt="License"/>
+
+</div>
+
+<div align="center">
+  <b>Phone input of Momo UI: a number with a country picker, formatted as typed, given as E.164.</b>
+</div>
+
+<div align="center">
+  🇬🇧 English · <a href="README.ru.md">🇷🇺 Русский</a> · <a href="README.hy.md">🇦🇲 Հայերեն</a>
+</div>
+
+---
+
+It brings `libphonenumber-js`, so it lives apart from the kit: an app without phone numbers does not load it.
 
 ## Install
 
 ```bash
-pnpm add @anidzen/momo-phone
+pnpm add @momo-framework/phone
 ```
 
-The package needs `@anidzen/momo-ui` and Vue 3.5. In Nuxt add its module next to `@anidzen/momo-nuxt`:
+The package needs `@momo-framework/ui` and Vue 3.5. In Nuxt add its module next to `@momo-framework/nuxt`:
 
 ```ts
 export default defineNuxtConfig({
-  modules: ['@anidzen/momo-nuxt', '@anidzen/momo-phone/nuxt'],
+  modules: ['@momo-framework/nuxt', '@momo-framework/phone/nuxt'],
 })
 ```
 
 Without Nuxt:
 
 ```ts
-import MomoPhone from '@anidzen/momo-phone'
-import '@anidzen/momo-phone/styles.css'
+import MomoPhone from '@momo-framework/phone'
+import '@momo-framework/phone/styles.css'
 
 app.use(MomoPhone)
 ```
@@ -41,3 +66,10 @@ app.use(MomoPhone)
 ## License
 
 AGPL-3.0-or-later
+
+---
+
+<div align="center">
+  <sub>© 2024 - 2026 Anidzen Labs. Innovation through simplicity.</sub><br/>
+  <sub>Built by <a href="https://anidzen.com">anidzen.com</a> and <a href="https://vahe-sargsyan.com/">w33bvGL</a></sub>
+</div>

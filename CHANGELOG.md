@@ -10,6 +10,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- `PhoneInput` moved here from `@anidzen/momo-ui` 0.15 with `libphonenumber-js`, so the kit no longer loads it in every app.
+- `PhoneInput` moved here from `@momo-framework/ui` 0.15 with `libphonenumber-js`, so the kit no longer loads it in every app.
 - `phoneExample(country)` and `formatPhone(e164, home)`.
-- `@anidzen/momo-phone/nuxt`: the Nuxt module; it needs `@anidzen/momo-nuxt` and registers the input with the prefix of the kit and its styles.
+- `@momo-framework/phone/nuxt`: the Nuxt module; it needs `@momo-framework/nuxt` and registers the input with the prefix of the kit and its styles.
