@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/phone
   </h1>
@@ -33,7 +33,7 @@
 pnpm add @momo-framework/phone
 ```
 
-В Nuxt добавьте модуль рядом с `@momo-framework/nuxt`:
+Пакету нужны `@momo-framework/ui` и Vue 3.5. В Nuxt добавьте его модуль рядом с `@momo-framework/nuxt`:
 
 ```ts
 export default defineNuxtConfig({
@@ -41,7 +41,39 @@ export default defineNuxtConfig({
 })
 ```
 
-`phoneExample(country)` даёт пример номера страны, `formatPhone(e164, home = 'AM')` показывает сохранённый номер: внутри страны в национальном виде, иначе в международном.
+Без Nuxt:
+
+```ts
+import MomoPhone from '@momo-framework/phone'
+import '@momo-framework/phone/styles.css'
+
+app.use(MomoPhone)
+```
+
+## Использование
+
+```vue
+<MField label="Phone" required>
+  <MPhoneInput v-model="phone" v-model:valid="phoneValid" />
+</MField>
+```
+
+- `v-model` равен `+37491204118`, когда номер правильный для своей страны, и `null` до этого. `v-model:valid` становится `true` в тот же момент.
+- Буквы и другие знаки не вводятся, а из вставки выбрасываются. Каретка остаётся после той же цифры, когда номер перегруппировывается.
+- Неполный номер помечает поле `aria-invalid` после ухода из поля.
+- `defaultCountry` (по умолчанию `AM`), `countries` разрешает страны, `exclude` убирает. Вставленный номер с `+…` или `00…` переключает страну.
+- Плейсхолдер это зарезервированный пример номера выбранной страны; не передавайте выдуманный номер.
+- `phoneExample(country)` даёт этот пример, `formatPhone(e164, home = 'AM')` показывает сохранённый номер: внутри страны в национальном виде, иначе в международном.
+
+## Скилл для ИИ-агентов
+
+Пакет поставляет скилл `momo-phone` в `dist/skills/momo-phone`. Установщик кита копирует его в `.claude/skills` вместе со скиллом кита:
+
+```bash
+pnpm exec momo-ui-skills
+```
+
+Заметка `PhoneInput` лежит в `src/components/PhoneInput.md`, сборка добавляет API из кода. Правила в [SKILLS-STYLE.md](https://gitlab.com/anidzen/design-assets/-/raw/main/SKILLS-STYLE.md).
 
 ## Storybook
 
@@ -58,7 +90,15 @@ pnpm test
 pnpm storybook
 ```
 
-`pnpm test` запускает unit-тесты и каждую историю в Chromium с проверкой доступности и падает, если покрытие ниже 100%.
+`pnpm test` запускает unit-тесты и каждую историю в Chromium с проверкой доступности и падает, если покрытие ниже 100%. `pnpm build` заканчивается командой `momo-ui-skills build`, которая останавливается, если у компонента нет заметки.
+
+## Статус
+
+Поддерживается. Версия 0.2.0, работает с `@momo-framework/ui` от 0.16 до 0.19.
+
+## Лицензия
+
+AGPL-3.0-or-later
 
 ---
 

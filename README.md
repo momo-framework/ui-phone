@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/phone
   </h1>
@@ -53,15 +53,27 @@ app.use(MomoPhone)
 ## Use
 
 ```vue
-<MField label="Phone">
-  <MPhoneInput v-model="phone" />
+<MField label="Phone" required>
+  <MPhoneInput v-model="phone" v-model:valid="phoneValid" />
 </MField>
 ```
 
-- `v-model` is `+37491204118` once the number is possible, `null` before.
+- `v-model` is `+37491204118` once the number is valid for its country, `null` before. `v-model:valid` turns `true` at the same moment.
+- Letters and other signs are refused as they are typed and dropped from a paste. The caret stays after the same digit while the number regroups.
+- An incomplete number marks the field with `aria-invalid` after the field is left.
 - `defaultCountry` (default `AM`), `countries` to allow, `exclude` to remove. A pasted `+…` or `00…` number switches the country.
 - The placeholder is a reserved example of the picked country; do not pass an invented number.
 - `phoneExample(country)` gives that example, `formatPhone(e164, home = 'AM')` shows a stored number: national at home, international otherwise.
+
+## Skill for AI agents
+
+The package ships the skill `momo-phone` in `dist/skills/momo-phone`. The installer of the kit copies it into `.claude/skills` with the skill of the kit:
+
+```bash
+pnpm exec momo-ui-skills
+```
+
+The note of `PhoneInput` is `src/components/PhoneInput.md`, the build adds the API from the code. The rules are in [SKILLS-STYLE.md](https://gitlab.com/anidzen/design-assets/-/raw/main/SKILLS-STYLE.md).
 
 ## Storybook
 
@@ -78,7 +90,11 @@ pnpm test
 pnpm storybook
 ```
 
-`pnpm test` runs the unit tests and every story in Chromium with an accessibility check, and fails below 100% coverage.
+`pnpm test` runs the unit tests and every story in Chromium with an accessibility check, and fails below 100% coverage. `pnpm build` ends with `momo-ui-skills build`, which stops when a component has no note.
+
+## Status
+
+Maintained. Version 0.2.0, works with `@momo-framework/ui` 0.16 to 0.19.
 
 ## License
 
