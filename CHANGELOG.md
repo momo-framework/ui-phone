@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
+### Added
+
+- `v-model:valid` on `PhoneInput`: `true` once the number is valid for its country.
+- The skill `momo-phone` for AI agents in `dist/skills/momo-phone`, installed by `momo-ui-skills` of the kit. The note of the component is `src/components/PhoneInput.md`.
+
+### Changed
+
+- `v-model` gets a number once it is valid for its country, not once it has a possible length: `+374 00 000000` stays `null`.
+- An incomplete number marks the field with `aria-invalid` and `data-invalid` after the field is left.
+- Storybook opens on neutral greys and a black primary colour, shows the drawn logo of Momo, and the Language switch translates Storybook itself into Russian.
+- Works with `@momo-framework/ui` 0.19.
+
+### Fixed
+
+- Letters and other signs could be typed into the field: the field kept them on screen when the digits did not change. They are refused as they are typed and dropped from a paste, and the caret stays after the same digit while the number regroups.
+
 ## [0.1.2] - 2026-12-07
 
 ### Added

@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { Select } from '@momo-framework/ui'
 import { PhoneInput } from '../src/index.ts'
 
-const mountPhone = (props: Record<string, unknown> = {}) => {
+const mountPhone = (props: Record<string, unknown> = {}, attachTo?: HTMLElement) => {
   const wrapper = mount(PhoneInput, {
+    attachTo,
     props: { 'modelValue': null, 'onUpdate:modelValue': (value: string | null) => wrapper.setProps({ modelValue: value }), ...props },
     attrs: { name: 'phone', class: 'own' },
   })
@@ -104,5 +105,83 @@ describe('PhoneInput', () => {
   it('falls back to the first allowed country when the default is not allowed', () => {
     const wrapper = mountPhone({ countries: ['GE'], defaultCountry: 'AM' })
     expect(wrapper.text()).toContain('+995')
+  })
+  it('refuses letters as they are typed and drops them from a paste', async () => {
+    const wrapper = mountPhone()
+    const input = number(wrapper).element as HTMLInputElement
+    const letter = new InputEvent('beforeinput', { inputType: 'insertText', data: 'a', cancelable: true })
+    input.dispatchEvent(letter)
+    expect(letter.defaultPrevented).toBe(true)
+    const digit = new InputEvent('beforeinput', { inputType: 'insertText', data: '7', cancelable: true })
+    input.dispatchEvent(digit)
+    expect(digit.defaultPrevented).toBe(false)
+    const paste = new InputEvent('beforeinput', { inputType: 'insertFromPaste', data: 'tel: 091', cancelable: true })
+    input.dispatchEvent(paste)
+    expect(paste.defaultPrevented).toBe(false)
+    const plus = new InputEvent('beforeinput', { inputType: 'insertText', data: '+', cancelable: true })
+    input.setSelectionRange(0, 0)
+    input.dispatchEvent(plus)
+    expect(plus.defaultPrevented).toBe(false)
+    await number(wrapper).setValue('091204118')
+    input.setSelectionRange(3, 3)
+    const late = new InputEvent('beforeinput', { inputType: 'insertText', data: '+', cancelable: true })
+    input.dispatchEvent(late)
+    expect(late.defaultPrevented).toBe(true)
+    await number(wrapper).setValue('091 204118abc')
+    await wrapper.vm.$nextTick()
+    expect(input.value).toBe('091 204118')
+    expect(wrapper.props('modelValue')).toBe('+37491204118')
+    await number(wrapper).setValue('xyz')
+    await wrapper.vm.$nextTick()
+    expect(input.value).toBe('')
+    expect(wrapper.props('modelValue')).toBeNull()
+  })
+
+  it('keeps the caret after the same digit when the number is regrouped', async () => {
+    const wrapper = mountPhone({}, document.body)
+    const input = number(wrapper).element as HTMLInputElement
+    input.focus()
+    input.value = '0912041'
+    input.setSelectionRange(4, 4)
+    await number(wrapper).trigger('input')
+    await wrapper.vm.$nextTick()
+    expect(input.value).toBe('091 2041')
+    expect(input.selectionStart).toBe(5)
+    input.value = 'x0912041'
+    input.setSelectionRange(1, 1)
+    await number(wrapper).trigger('input')
+    await wrapper.vm.$nextTick()
+    expect(input.selectionStart).toBe(0)
+    input.value = '09120411899'
+    input.setSelectionRange(11, 11)
+    await number(wrapper).trigger('input')
+    await wrapper.vm.$nextTick()
+    expect(input.value).toBe('091 204118')
+    expect(input.selectionStart).toBe(10)
+    Object.defineProperty(input, 'selectionStart', { configurable: true, get: () => null })
+    input.value = '0912'
+    await number(wrapper).trigger('input')
+    await wrapper.vm.$nextTick()
+    expect(input.value).toBe('091 2')
+    wrapper.unmount()
+  })
+
+  it('marks a number that is not complete after the field is left and reports validity', async () => {
+    const wrapper = mountPhone({ 'valid': false, 'onUpdate:valid': (value: boolean) => wrapper.setProps({ valid: value }) })
+    await number(wrapper).setValue('0912')
+    expect(number(wrapper).attributes('aria-invalid')).toBeUndefined()
+    await number(wrapper).trigger('blur')
+    expect(number(wrapper).attributes('aria-invalid')).toBe('true')
+    expect(wrapper.attributes('data-invalid')).toBeDefined()
+    expect(wrapper.props('valid')).toBe(false)
+    await number(wrapper).setValue('091204118')
+    expect(number(wrapper).attributes('aria-invalid')).toBeUndefined()
+    expect(wrapper.props('valid')).toBe(true)
+  })
+
+  it('does not give a number of the right length that no operator owns', async () => {
+    const wrapper = mountPhone()
+    await number(wrapper).setValue('000000000')
+    expect(wrapper.props('modelValue')).toBeNull()
   })
 })

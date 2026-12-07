@@ -4,7 +4,7 @@ import examples from 'libphonenumber-js/mobile/examples'
 import type { CountryCode } from 'libphonenumber-js/min'
 import { Input, Select, useField, useLocale, usePart } from '@momo-framework/ui'
 import type { ControlSize, PassThrough, SelectOption } from '@momo-framework/ui'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { usePhoneText } from '../messages.ts'
 
 defineOptions({ inheritAttrs: false })
@@ -24,6 +24,7 @@ const props = withDefaults(defineProps<{
 }>(), { defaultCountry: 'AM', countries: undefined, exclude: () => [], placeholder: undefined, size: undefined, invalid: undefined, disabled: undefined, required: undefined })
 
 const model = defineModel<string | null>({ default: null })
+const valid = defineModel<boolean>('valid', { default: false })
 
 const part = usePart('phone-input', props)
 const t = usePhoneText()
@@ -36,7 +37,14 @@ const fallback = computed(() => (allowed.value.includes(props.defaultCountry as 
 
 const country = ref<CountryCode>(fallback.value)
 const text = ref('')
+const touched = ref(false)
 let sent: string | null = null
+
+const typedDigits = computed(() => /\d/.test(text.value))
+const incomplete = computed(() => typedDigits.value && model.value === null)
+const shownInvalid = computed(() => field.invalid.value || (touched.value && incomplete.value))
+
+const TYPED = /^[\d\s()\-.]+$/
 
 const example = computed(() => props.placeholder ?? getExampleNumber(country.value, examples)?.formatNational())
 
@@ -61,17 +69,60 @@ function show(digits: string, region: CountryCode): void {
   const typing = new AsYouType(region)
   text.value = typing.input(fit(digits, region))
   const typed = typing.getNumber()
-  sent = typed?.isPossible() ? typed.number : null
+  sent = typed?.isValid() ? typed.number : null
+  valid.value = sent !== null
   if (sent !== model.value) {
     model.value = sent
   }
+}
+
+function digitsBefore(value: string, caret: number): number {
+  return value.slice(0, caret).replace(/\D/g, '').length
+}
+
+function caretAfter(value: string, digits: number): number {
+  if (digits === 0) {
+    return 0
+  }
+  let seen = 0
+  for (let index = 0; index < value.length; index += 1) {
+    if (/\d/.test(value[index] as string) && ++seen === digits) {
+      return index + 1
+    }
+  }
+  return value.length
+}
+
+function guard(event: InputEvent): void {
+  const element = event.target as HTMLInputElement
+  if (event.inputType !== 'insertText' || event.data === null) {
+    return
+  }
+  const startsInternational = event.data === '+' && element.selectionStart === 0 && !element.value.includes('+')
+  if (!startsInternational && !TYPED.test(event.data)) {
+    event.preventDefault()
+  }
+}
+
+function type(element: HTMLInputElement): void {
+  const digits = digitsBefore(element.value, element.selectionStart ?? element.value.length)
+  read(element.value)
+  void nextTick(() => {
+    if (element.value !== text.value) {
+      element.value = text.value
+    }
+    if (document.activeElement === element) {
+      const caret = caretAfter(text.value, digits)
+      element.setSelectionRange(caret, caret)
+    }
+  })
 }
 
 function international(value: string): boolean {
   return /^\s*(\+|00)/.test(value)
 }
 
-function type(value: string): void {
+function read(value: string): void {
   if (international(value)) {
     const parsed = parsePhoneNumberFromString(value.trim().replace(/^00/, '+'))
     if (parsed?.country && allowed.value.includes(parsed.country)) {
@@ -95,10 +146,12 @@ function load(value: string | null): void {
   if (parsed?.country && allowed.value.includes(parsed.country)) {
     country.value = parsed.country
     text.value = new AsYouType(parsed.country).input(parsed.formatNational().replace(/\D/g, ''))
+    valid.value = parsed.isValid()
     return
   }
   country.value = fallback.value
   text.value = ''
+  valid.value = false
 }
 
 watch(model, (value) => {
@@ -110,7 +163,7 @@ watch(model, (value) => {
 </script>
 
 <template>
-  <div v-bind="part('root', { size, invalid: field.invalid.value, disabled: field.disabled.value })" :class="$attrs.class" :style="$attrs.style as string">
+  <div v-bind="part('root', { size, invalid: shownInvalid, disabled: field.disabled.value })" :class="$attrs.class" :style="$attrs.style as string">
     <Select
       v-bind="part('country')"
       :id="`${field.id.value}-country`"
@@ -138,11 +191,13 @@ watch(model, (value) => {
       autocomplete="tel-national"
       :placeholder="example"
       :size="size"
-      :invalid="invalid"
+      :invalid="shownInvalid"
       :disabled="disabled"
       :required="required"
       :unstyled="unstyled"
-      @update:model-value="type(String($event))"
+      @beforeinput="guard"
+      @blur="touched = true"
+      @input="type($event.target as HTMLInputElement)"
     />
   </div>
 </template>

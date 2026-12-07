@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/phone
   </h1>
@@ -25,13 +25,55 @@
 
 ---
 
-Փաթեթը բերում է `libphonenumber-js`, ուստի կիտից առանձին է։
+Փաթեթը բերում է `libphonenumber-js`, ուստի կիտից առանձին է՝ առանց հեռախոսների հավելվածը այն չի բեռնում։
+
+## Տեղադրում
+
+```bash
+pnpm add @momo-framework/phone
+```
+
+Փաթեթին պետք են `@momo-framework/ui`-ը և Vue 3.5-ը։ Nuxt-ում ավելացրեք նրա մոդուլը `@momo-framework/nuxt`-ի կողքին՝
 
 ```ts
 export default defineNuxtConfig({
   modules: ['@momo-framework/nuxt', '@momo-framework/phone/nuxt'],
 })
 ```
+
+Առանց Nuxt-ի՝
+
+```ts
+import MomoPhone from '@momo-framework/phone'
+import '@momo-framework/phone/styles.css'
+
+app.use(MomoPhone)
+```
+
+## Օգտագործում
+
+```vue
+<MField label="Phone" required>
+  <MPhoneInput v-model="phone" v-model:valid="phoneValid" />
+</MField>
+```
+
+- `v-model`-ը `+37491204118` է, երբ համարը ճիշտ է իր երկրի համար, և `null` մինչ այդ։ `v-model:valid`-ը նույն պահին դառնում է `true`։
+- Տառերը և այլ նշանները չեն մուտքագրվում, իսկ տեղադրումից հանվում են։ Կուրսորը մնում է նույն թվանշանից հետո, երբ համարը վերախմբավորվում է։
+- Թերի համարը դաշտը նշում է `aria-invalid`-ով դաշտից դուրս գալուց հետո։
+- `defaultCountry` (լռելյայն `AM`), `countries`-ը թույլատրում է երկրներ, `exclude`-ը հանում է։ `+…` կամ `00…` տեղադրված համարը փոխում է երկիրը։
+- Placeholder-ը ընտրված երկրի պահուստային օրինակ է. մի փոխանցեք հորինված համար։
+- `phoneExample(country)`-ը տալիս է այդ օրինակը, `formatPhone(e164, home = 'AM')`-ը ցույց է տալիս պահված համարը՝ երկրի ներսում ազգային տեսքով, այլապես միջազգային։
+
+## Սքիլ ԱԲ գործակալների համար
+
+Փաթեթում կա `momo-phone` սքիլը `dist/skills/momo-phone`-ում։ Կիտի տեղադրիչը այն պատճենում է `.claude/skills` կիտի սքիլի հետ միասին՝
+
+```bash
+pnpm exec momo-ui-skills
+```
+
+`PhoneInput`-ի նշումը `src/components/PhoneInput.md`-ն է, build-ը կոդից ավելացնում է API-ն։ Կանոնները [SKILLS-STYLE.md](https://gitlab.com/anidzen/design-assets/-/raw/main/SKILLS-STYLE.md)-ում են։
 
 ## Storybook
 
@@ -48,7 +90,15 @@ pnpm test
 pnpm storybook
 ```
 
-`pnpm test`-ը գործարկում է unit թեստերը և յուրաքանչյուր պատմություն Chromium-ում՝ մատչելիության ստուգմամբ, և ձախողվում է 100%-ից ցածր ծածկույթի դեպքում։
+`pnpm test`-ը գործարկում է unit թեստերը և յուրաքանչյուր պատմություն Chromium-ում՝ մատչելիության ստուգմամբ, և ձախողվում է 100%-ից ցածր ծածկույթի դեպքում։ `pnpm build`-ը ավարտվում է `momo-ui-skills build` հրամանով, որը կանգ է առնում, եթե կոմպոնենտը նշում չունի։
+
+## Կարգավիճակ
+
+Աջակցվում է։ Տարբերակ 0.2.0, աշխատում է `@momo-framework/ui` 0.16-ից 0.19-ի հետ։
+
+## Լիցենզիա
+
+AGPL-3.0-or-later
 
 ---
 
