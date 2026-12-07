@@ -43,6 +43,23 @@ export default defineNuxtConfig({
 
 `phoneExample(country)` даёт пример номера страны, `formatPhone(e164, home = 'AM')` показывает сохранённый номер: внутри страны в национальном виде, иначе в международном.
 
+## Storybook
+
+Каждый компонент со всеми вариантами есть в [Storybook](https://momo-framework.github.io/ui-phone/). [Storybook кита](https://momo-framework.github.io/ui/) тоже показывает его в боковой панели.
+
+## Разработка
+
+```bash
+pnpm install
+pnpm exec playwright install chromium
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm storybook
+```
+
+`pnpm test` запускает unit-тесты и каждую историю в Chromium с проверкой доступности и падает, если покрытие ниже 100%.
+
 ---
 
 <div align="center">

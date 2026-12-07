@@ -63,6 +63,23 @@ app.use(MomoPhone)
 - The placeholder is a reserved example of the picked country; do not pass an invented number.
 - `phoneExample(country)` gives that example, `formatPhone(e164, home = 'AM')` shows a stored number: national at home, international otherwise.
 
+## Storybook
+
+Every component with its variants is in the [Storybook](https://momo-framework.github.io/ui-phone/). The [Storybook of the kit](https://momo-framework.github.io/ui/) shows it in the sidebar too.
+
+## Development
+
+```bash
+pnpm install
+pnpm exec playwright install chromium
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm storybook
+```
+
+`pnpm test` runs the unit tests and every story in Chromium with an accessibility check, and fails below 100% coverage.
+
 ## License
 
 AGPL-3.0-or-later
