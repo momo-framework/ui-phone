@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/phone
   </h1>
@@ -94,7 +94,7 @@ pnpm storybook
 
 ## Կարգավիճակ
 
-Աջակցվում է։ Տարբերակ 0.2.0, աշխատում է `@momo-framework/ui` 0.16-ից 0.19-ի հետ։
+Աջակցվում է։ Տարբերակ 0.2.1, աշխատում է `@momo-framework/ui` 0.16-ից 0.19-ի հետ։
 
 ## Լիցենզիա
 

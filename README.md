@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/logo/momo-logo-256.png" height="144px" alt="Momo">
+  <img src="https://raw.githubusercontent.com/momo-framework/design-assets/main/png/mark/momo-mark-480.png" height="144px" alt="Momo">
   <h1>
     @momo-framework/phone
   </h1>
@@ -94,7 +94,7 @@ pnpm storybook
 
 ## Status
 
-Maintained. Version 0.2.0, works with `@momo-framework/ui` 0.16 to 0.19.
+Maintained. Version 0.2.1, works with `@momo-framework/ui` 0.16 to 0.19.
 
 ## License
 

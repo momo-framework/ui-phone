@@ -1,6 +1,6 @@
 {
   "name": "@momo-framework/phone",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Phone input of Momo UI: a number with a country, E.164, formats as typed; with a Nuxt module",
   "license": "AGPL-3.0-or-later",
   "author": "Vahe Sargsyan <w33bvGL>",
