@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Needs `@momo-framework/ui` 0.21: the field gives its problems to `Field`, so `Form` does not submit a started number and a reset clears it, also when the value is already `null`.
 - A pasted number with too many digits stays in the field and is marked. It used to lose digits until it fitted, and could be sent as another valid number. An extra digit typed by hand is refused as before.
 - `formatPhone` no longer brings the example numbers into the bundle.
+- The package no longer holds source maps, so the archive is 24 KB instead of 29 KB. The sources are in the repository under the tag of the release.
 
 ### Fixed
 
