@@ -144,6 +144,14 @@ describe('PhoneInput', () => {
       await wrapper.get('form').trigger('submit')
       await flushPromises()
     }
+    const label = wrapper.get('label')
+    const picker = wrapper.get('[role="combobox"]')
+    expect(picker.attributes('aria-labelledby')).toBe(`${label.attributes('id')} ${picker.attributes('id')}`)
+    await input.setValue('091')
+    expect(input.attributes('aria-invalid')).toBeUndefined()
+    await input.trigger('blur')
+    expect(input.attributes('aria-invalid')).toBe('true')
+    await input.setValue('')
     await submit()
     expect(sent).toHaveBeenCalledTimes(1)
     for (let round = 0; round < 2; round++) {

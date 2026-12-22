@@ -62,7 +62,7 @@ const shownInvalid = computed(() => field.invalid.value || (problem.value !== nu
 useDraft(() => problem.value && t(problem.value), () => {
   touched.value = false
   load(model.value)
-}, () => {})
+}, () => {}, undefined, () => problem.value === 'incomplete' && !touched.value)
 
 const example = computed(() => {
   if (none.value) {
@@ -225,6 +225,7 @@ watch(() => allowed.value.join(), () => {
       :size="size"
       :disabled="none || disabled"
       :aria-label="t('country')"
+      :aria-labelledby="field.labelledBy.value ? `${field.labelledBy.value} ${field.id.value}-country` : undefined"
       popup-width="18rem"
       :unstyled="unstyled"
       searchable

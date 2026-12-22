@@ -18,6 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- With `@momo-framework/ui` 0.22 a number that is still being typed is not red: the reason appears when the focus leaves the field or the form is sent.
+- The list of countries has a name of its own next to the label of the field: "Phone Country code". A screen reader used to say "Phone" for both parts.
 - `styles: false` of the Nuxt module leaves out the CSS of the package, and `styles: true` keeps it with `unstyled: true` of the kit. The option used to do nothing.
 - A number with `+` or `00` of a country that is not accepted is no longer read as a number of the chosen country.
 - `+` and the digits after it can be typed one by one.
