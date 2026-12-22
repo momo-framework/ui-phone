@@ -1,6 +1,7 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
-import { Select } from '@momo-framework/ui'
+import { flushPromises, mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, ref } from 'vue'
+import { Field, Form, Select } from '@momo-framework/ui'
 import { PhoneInput } from '../src/index.ts'
 
 const mountPhone = (props: Record<string, unknown> = {}, attachTo?: HTMLElement) => {
@@ -43,10 +44,16 @@ describe('PhoneInput', () => {
     expect(wrapper.props('modelValue')).toBe('+37491204118')
   })
 
-  it('drops digits the country cannot hold and keeps a partial number empty', async () => {
+  it('says that a pasted number is too long instead of cutting it, and keeps a partial one empty', async () => {
     const wrapper = mountPhone()
     await number(wrapper).setValue('09120411899999')
-    expect(wrapper.props('modelValue')).toBe('+37491204118')
+    expect(wrapper.props('modelValue')).toBeNull()
+    expect((number(wrapper).element as HTMLInputElement).value).toBe('09120411899999')
+    expect(number(wrapper).attributes('aria-invalid')).toBe('true')
+    const started = performance.now()
+    await number(wrapper).setValue('9'.repeat(10_000))
+    expect(performance.now() - started).toBeLessThan(200)
+    expect((number(wrapper).element as HTMLInputElement).value).toHaveLength(32)
     await number(wrapper).setValue('091')
     expect(wrapper.props('modelValue')).toBeNull()
     await number(wrapper).setValue('')
@@ -62,7 +69,97 @@ describe('PhoneInput', () => {
     await number(wrapper).setValue('00374 91 204 118')
     expect(wrapper.props('modelValue')).toBe('+37491204118')
     await number(wrapper).setValue('+994 12 345 67 89')
+    expect(wrapper.text()).toContain('+994')
+    expect((number(wrapper).element as HTMLInputElement).value).toBe('(012) 345 67 89')
+    expect(wrapper.props('modelValue')).toBeNull()
+    expect(number(wrapper).attributes('aria-invalid')).toBe('true')
+    await number(wrapper).setValue('')
     expect(wrapper.text()).toContain('+374')
+  })
+
+  it('reads an international number typed digit by digit', async () => {
+    const wrapper = mountPhone()
+    const input = number(wrapper).element as HTMLInputElement
+    for (const char of '+79161234567') {
+      await number(wrapper).setValue(input.value + char)
+    }
+    expect(wrapper.props('modelValue')).toBe('+79161234567')
+    await number(wrapper).setValue('00')
+    expect(input.value).toBe('00')
+    expect(wrapper.props('modelValue')).toBeNull()
+  })
+
+  it('takes the code off an unfinished international number once its country is picked', async () => {
+    const wrapper = mountPhone()
+    await number(wrapper).setValue('+7')
+    country(wrapper).vm.$emit('update:modelValue', 'RU')
+    await wrapper.vm.$nextTick()
+    expect((number(wrapper).element as HTMLInputElement).value).toBe('')
+    await number(wrapper).setValue('+1')
+    country(wrapper).vm.$emit('update:modelValue', 'RU')
+    await wrapper.vm.$nextTick()
+    expect((number(wrapper).element as HTMLInputElement).value).toBe('1')
+  })
+
+  it('cannot be filled without a country and says why', async () => {
+    for (const props of [{ countries: [] }, { countries: ['AM'], exclude: ['AM'] }]) {
+      const wrapper = mountPhone(props)
+      expect(number(wrapper).attributes('disabled')).toBeDefined()
+      expect(number(wrapper).attributes('placeholder')).toBe('No countries to choose from')
+      expect(wrapper.attributes('data-disabled')).toBeDefined()
+      expect(wrapper.text()).not.toContain('+')
+      await wrapper.setProps({ countries: ['GE'], exclude: [] })
+      expect(wrapper.text()).toContain('+995')
+      expect(number(wrapper).attributes('disabled')).toBeUndefined()
+    }
+  })
+
+  it('keeps a number whose country is no longer allowed and marks it', async () => {
+    const wrapper = mountPhone({ 'modelValue': '+37491204118', 'valid': true, 'onUpdate:valid': (value: boolean) => wrapper.setProps({ valid: value }) })
+    await wrapper.setProps({ countries: ['GE'] })
+    expect((number(wrapper).element as HTMLInputElement).value).toBe('091 204118')
+    expect(wrapper.text()).toContain('+374')
+    expect(wrapper.props()).toMatchObject({ modelValue: '+37491204118', valid: false })
+    expect(number(wrapper).attributes('aria-invalid')).toBe('true')
+    const listed = picker(wrapper).options as { value: string, disabled: boolean }[]
+    expect(listed.map(option => [option.value, option.disabled])).toEqual([['GE', false], ['AM', true]])
+    await wrapper.setProps({ countries: ['AM', 'GE'] })
+    expect(wrapper.props('valid')).toBe(true)
+    await number(wrapper).setValue('0')
+    await wrapper.setProps({ countries: ['AM'] })
+    expect(wrapper.props('valid')).toBe(false)
+    await number(wrapper).setValue('+1')
+    await wrapper.setProps({ countries: ['GE'] })
+    expect((number(wrapper).element as HTMLInputElement).value).toBe('+1')
+  })
+
+  it('stops a form with a started number, lets an empty one through and clears on every reset', async () => {
+    const sent = vi.fn()
+    const phone = ref<string | null>(null)
+    const wrapper = mount(defineComponent({
+      setup: () => () => h(Form, { onSubmit: sent }, () => h(Field, { label: 'Phone' }, () => h(PhoneInput, { 'modelValue': phone.value, 'onUpdate:modelValue': (value: string | null) => (phone.value = value) }))),
+    }), { attachTo: document.body })
+    const input = wrapper.get<HTMLInputElement>('input[type="tel"]')
+    const submit = async () => {
+      await wrapper.get('form').trigger('submit')
+      await flushPromises()
+    }
+    await submit()
+    expect(sent).toHaveBeenCalledTimes(1)
+    for (let round = 0; round < 2; round++) {
+      await input.setValue('0912')
+      await submit()
+      expect(sent).toHaveBeenCalledTimes(1)
+      expect(wrapper.text()).toContain('Enter the whole phone number')
+      wrapper.get<HTMLFormElement>('form').element.reset()
+      await flushPromises()
+      await new Promise(resolve => setTimeout(resolve))
+      expect(input.element.value).toBe('')
+      expect(phone.value).toBeNull()
+    }
+    await input.setValue('091204118')
+    await submit()
+    expect(sent).toHaveBeenCalledTimes(2)
   })
 
   it('keeps the number when the country is picked again', async () => {
@@ -147,17 +244,26 @@ describe('PhoneInput', () => {
     await wrapper.vm.$nextTick()
     expect(input.value).toBe('091 2041')
     expect(input.selectionStart).toBe(5)
+    input.value = '+37491204118'
+    input.setSelectionRange(12, 12)
+    await number(wrapper).trigger('input')
+    await wrapper.vm.$nextTick()
+    expect([input.value, input.selectionStart]).toEqual(['091 204118', 10])
     input.value = 'x0912041'
     input.setSelectionRange(1, 1)
     await number(wrapper).trigger('input')
     await wrapper.vm.$nextTick()
     expect(input.selectionStart).toBe(0)
-    input.value = '09120411899'
-    input.setSelectionRange(11, 11)
+    input.value = '091 204118'
     await number(wrapper).trigger('input')
-    await wrapper.vm.$nextTick()
-    expect(input.value).toBe('091 204118')
-    expect(input.selectionStart).toBe(10)
+    input.setSelectionRange(10, 10)
+    const extra = new InputEvent('beforeinput', { inputType: 'insertText', data: '9', cancelable: true })
+    input.dispatchEvent(extra)
+    expect(extra.defaultPrevented).toBe(true)
+    input.setSelectionRange(0, 10)
+    const over = new InputEvent('beforeinput', { inputType: 'insertText', data: '9', cancelable: true })
+    input.dispatchEvent(over)
+    expect(over.defaultPrevented).toBe(false)
     Object.defineProperty(input, 'selectionStart', { configurable: true, get: () => null })
     input.value = '0912'
     await number(wrapper).trigger('input')

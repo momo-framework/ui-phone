@@ -1,10 +1,4 @@
-import { getExampleNumber, parsePhoneNumberFromString } from 'libphonenumber-js/min'
-import type { CountryCode } from 'libphonenumber-js/min'
-import examples from 'libphonenumber-js/mobile/examples'
-
-export function phoneExample(country: string): string | null {
-  return getExampleNumber(country as CountryCode, examples)?.formatNational() ?? null
-}
+import { parsePhoneNumberFromString } from 'libphonenumber-js/min'
 
 export function formatPhone(value: string | null | undefined, home = 'AM'): string {
   if (!value) {

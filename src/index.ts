@@ -19,4 +19,5 @@ export const MomoPhone: Plugin<[MomoPhoneOptions?]> = {
 export default MomoPhone
 
 export { PhoneInput }
-export { formatPhone, phoneExample } from './format.ts'
+export { phoneExample } from './example.ts'
+export { formatPhone } from './format.ts'
