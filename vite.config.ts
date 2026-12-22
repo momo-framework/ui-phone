@@ -14,9 +14,9 @@ export default defineConfig({
       fileName: (_format, name) => `${name}.js`,
     },
     rollupOptions: {
-      external: ['vue', /^@momo-framework\/(ui|themes)/, /^libphonenumber-js/, /^@nuxt\//, /^node:/],
+      external: ['vue', /^@momo-framework\/(nuxt|ui|themes)/, /^libphonenumber-js/, /^node:/],
     },
-    sourcemap: true,
+    sourcemap: false,
     minify: false,
     emptyOutDir: false,
   },

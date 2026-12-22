@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { expect, userEvent, within } from 'storybook/test'
 import { formatPhone, PhoneInput, phoneExample } from '../src/index.ts'
 import { docs, kit, note } from './kit.ts'
 
@@ -127,4 +128,71 @@ export const Helpers: Story = {
 
 export const Unstyled: Story = {
   args: { unstyled: true },
+}
+
+const checked = (props: string) => ({
+  components: kit,
+  data: () => ({ phone: null as string | null, valid: false }),
+  template: `
+    <div class="sb-form">
+      <Field label="Phone"><PhoneInput v-model="phone" v-model:valid="valid" ${props} /></Field>
+      <span class="sb-code" data-testid="model">{{ phone ?? 'null' }}, {{ valid ? 'valid' : 'not valid' }}</span>
+    </div>`,
+})
+
+export const Pasted: Story = {
+  parameters: note('A pasted international number brings its country. A digit put into the middle keeps the caret where it was typed.'),
+  render: () => checked(''),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const number = canvas.getByRole<HTMLInputElement>('textbox', { name: 'Phone' })
+    const model = canvas.getByTestId('model')
+    await userEvent.click(number)
+    await userEvent.paste('+995 555 12 34 56')
+    await expect(model).toHaveTextContent('+995555123456, valid')
+    await expect(canvas.getByRole('combobox', { name: 'Phone Country code' })).toHaveTextContent('+995')
+    const whole = number.value
+    const middle = whole.indexOf('12') + 1
+    await userEvent.type(number, '{Backspace}', { initialSelectionStart: middle, initialSelectionEnd: middle })
+    await expect(model).toHaveTextContent('null, not valid')
+    const caret = number.selectionStart as number
+    await expect(number.value.slice(0, caret).replace(/\D/g, '')).toBe(whole.slice(0, middle - 1).replace(/\D/g, ''))
+    await userEvent.keyboard('1')
+    await expect(number).toHaveValue(whole)
+    await expect(model).toHaveTextContent('+995555123456, valid')
+  },
+}
+
+export const OutsideTheList: Story = {
+  parameters: note('With `countries` a number of another country stays in the field, turns it red and never reaches `v-model`.'),
+  render: () => checked(`:countries="['AM', 'GE']"`),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const number = canvas.getByRole('textbox', { name: 'Phone' })
+    await userEvent.click(number)
+    await userEvent.paste('+1 201 555 0123')
+    await expect(canvas.getByTestId('model')).toHaveTextContent('null, not valid')
+    await expect(number).toHaveAttribute('aria-invalid', 'true')
+    await userEvent.clear(number)
+    await userEvent.paste('+374 91 204118')
+    await expect(number).not.toHaveAttribute('aria-invalid', 'true')
+    await expect(canvas.getByTestId('model')).toHaveTextContent('+37491204118, valid')
+  },
+}
+
+export const Unfinished: Story = {
+  parameters: note('A short number turns red once the focus leaves the field, and the red goes away with the last digit.'),
+  render: () => checked(''),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const number = canvas.getByRole('textbox', { name: 'Phone' })
+    await userEvent.type(number, '91 204')
+    await expect(number).not.toHaveAttribute('aria-invalid', 'true')
+    await userEvent.tab()
+    await expect(number).toHaveAttribute('aria-invalid', 'true')
+    await expect(canvas.getByTestId('model')).toHaveTextContent('null, not valid')
+    await userEvent.type(number, '118')
+    await expect(number).not.toHaveAttribute('aria-invalid', 'true')
+    await expect(canvas.getByTestId('model')).toHaveTextContent('+37491204118, valid')
+  },
 }

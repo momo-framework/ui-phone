@@ -1,6 +1,12 @@
 import type { App, Plugin } from 'vue'
 import PhoneInput from './components/PhoneInput.vue'
 
+declare module '@momo-framework/ui' {
+  interface PartNames {
+    'phone-input': 'root' | 'country' | 'flag' | 'code' | 'number'
+  }
+}
+
 export const components = { PhoneInput }
 
 export interface MomoPhoneOptions {
@@ -19,4 +25,5 @@ export const MomoPhone: Plugin<[MomoPhoneOptions?]> = {
 export default MomoPhone
 
 export { PhoneInput }
-export { formatPhone, phoneExample } from './format.ts'
+export { phoneExample } from './example.ts'
+export { formatPhone } from './format.ts'
