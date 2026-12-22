@@ -6,14 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
 ### Changed
 
+- The Nuxt module needs `@momo-framework/nuxt` 0.12 and shares its base with the other packages of the kit. `@nuxt/kit` is no longer installed with the package, so an app on plain Vue gets no Nuxt.
+- Works with `@momo-framework/ui` 0.21 and 0.22.
 - Needs `@momo-framework/ui` 0.21: the field gives its problems to `Field`, so `Form` does not submit a started number and a reset clears it, also when the value is already `null`.
 - A pasted number with too many digits stays in the field and is marked. It used to lose digits until it fitted, and could be sent as another valid number. An extra digit typed by hand is refused as before.
 - `formatPhone` no longer brings the example numbers into the bundle.
 
 ### Fixed
 
+- `styles: false` of the Nuxt module leaves out the CSS of the package, and `styles: true` keeps it with `unstyled: true` of the kit. The option used to do nothing.
 - A number with `+` or `00` of a country that is not accepted is no longer read as a number of the chosen country.
 - `+` and the digits after it can be typed one by one.
 - An empty `countries` or an `exclude` of every country disables the field with a reason instead of breaking it.
