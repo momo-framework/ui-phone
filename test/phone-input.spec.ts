@@ -242,6 +242,29 @@ describe('PhoneInput', () => {
     expect(wrapper.props('modelValue')).toBeNull()
   })
 
+  it('takes a whole number that a keyboard suggestion inserts at once', async () => {
+    const wrapper = mountPhone({ defaultCountry: 'RU', countries: ['RU'] })
+    const input = number(wrapper).element as HTMLInputElement
+    const suggestion = new InputEvent('beforeinput', { inputType: 'insertText', data: '+7 912 345-67-89', cancelable: true })
+    input.dispatchEvent(suggestion)
+    expect(suggestion.defaultPrevented).toBe(false)
+    await number(wrapper).setValue('+7 912 345-67-89')
+    expect(input.value).toBe('8 (912) 345-67-89')
+    expect(wrapper.props('modelValue')).toBe('+79123456789')
+  })
+
+  it('keeps the caret after a plus that starts the number', async () => {
+    const wrapper = mountPhone({}, document.body)
+    const input = number(wrapper).element as HTMLInputElement
+    input.focus()
+    input.value = '+'
+    input.setSelectionRange(1, 1)
+    await number(wrapper).trigger('input')
+    await wrapper.vm.$nextTick()
+    expect([input.value, input.selectionStart]).toEqual(['+', 1])
+    wrapper.unmount()
+  })
+
   it('keeps the caret after the same digit when the number is regrouped', async () => {
     const wrapper = mountPhone({}, document.body)
     const input = number(wrapper).element as HTMLInputElement
