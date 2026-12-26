@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-26
+
+### Fixed
+
+- A whole number that a keyboard suggestion inserts at once, such as `+7 912 345-67-89`, stays in the field. It used to be refused as a typed letter.
+- `+` typed by hand stays in front of the digits. The caret used to jump before it, so `+7` became `7+`.
+- The number is not cut on a narrow screen: the country takes only the width of its code, and the number moves to its own line when less than 10.5rem is left for it.
+
 ## [0.3.0] - 2026-12-22
 
 ### Changed

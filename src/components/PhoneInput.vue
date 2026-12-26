@@ -113,7 +113,7 @@ function digitsBefore(value: string, caret: number): number {
 
 function caretAfter(value: string, digits: number): number {
   if (digits === 0) {
-    return 0
+    return value.startsWith('+') ? 1 : 0
   }
   let seen = 0
   for (let index = 0; index < value.length; index += 1) {
@@ -126,7 +126,7 @@ function caretAfter(value: string, digits: number): number {
 
 function guard(event: InputEvent): void {
   const element = event.target as HTMLInputElement
-  if (event.inputType !== 'insertText' || event.data === null) {
+  if (event.inputType !== 'insertText' || event.data?.length !== 1) {
     return
   }
   const [start, end] = [element.selectionStart as number, element.selectionEnd as number]
